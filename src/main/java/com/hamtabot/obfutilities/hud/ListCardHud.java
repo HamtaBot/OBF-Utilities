@@ -14,7 +14,7 @@ import java.util.List;
 /** A card titled after the active server, listing one name and status per line (kits, grades). */
 public abstract class ListCardHud implements HudElement {
 
-    private static final int PAD = 5, BAR_GAP = 8, LINE = 10, COL_GAP = 10;
+    private static final int PAD = 6, LINE = 10, COL_GAP = 10;
 
     public record Row(String name, String status, int color) {}
 
@@ -64,7 +64,7 @@ public abstract class ListCardHud implements HudElement {
             statusW = Math.max(statusW, tr.getWidth(r.status()));
         }
         if (statusW > 0) statusW = Math.max(statusW, tr.getWidth(widestStatus));
-        int w = BAR_GAP + nameW + (statusW > 0 ? COL_GAP + statusW : 0) + PAD;
+        int w = PAD + nameW + (statusW > 0 ? COL_GAP + statusW : 0) + PAD;
         int h = PAD * 2 + LINE * (rows.size() + 1) + 2;
         return new int[]{ w, h };
     }
@@ -84,12 +84,12 @@ public abstract class ListCardHud implements HudElement {
         ctx.getMatrices().scale(scale, scale, 1f);
         // one batch for the whole card instead of a flush per fill/drawText
         ctx.draw(() -> {
-            Draw.overlayCard(ctx, 0, 0, sz[0], sz[1], accent, editing);
-            ctx.drawText(tr, title, BAR_GAP, PAD, accent, false);
-            Draw.fill(ctx, BAR_GAP, PAD + LINE, sz[0] - PAD, PAD + LINE + 1, Theme.DIVIDER);
+            Draw.overlayCard(ctx, 0, 0, sz[0], sz[1], editing);
+            ctx.drawText(tr, title, PAD, PAD, accent, false);
+            Draw.fill(ctx, PAD, PAD + LINE, sz[0] - PAD, PAD + LINE + 1, Theme.DIVIDER);
             int y = PAD + LINE + 3;
             for (Row r : rows) {
-                ctx.drawText(tr, r.name(), BAR_GAP, y, r.status().isEmpty() ? r.color() : Theme.TEXT, false);
+                ctx.drawText(tr, r.name(), PAD, y, r.status().isEmpty() ? r.color() : Theme.TEXT, false);
                 ctx.drawText(tr, r.status(), sz[0] - PAD - tr.getWidth(r.status()), y, r.color(), false);
                 y += LINE;
             }

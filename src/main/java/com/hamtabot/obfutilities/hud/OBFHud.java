@@ -133,10 +133,9 @@ public class OBFHud implements HudElement {
                              StatCounter counter, int total, String unit) {
         int left = posX + s(PADDING), w = getWidth() - s(PADDING) * 2, right = left + w - s(6);
         int h = s(STAT_CARD_H);
-        Draw.card(ctx, left, ty, w, h, Theme.SURFACE, Theme.BORDER);
-        Draw.fill(ctx, left + 1, ty + s(4), left + 3, ty + h - s(4), color);
+        Draw.accentCard(ctx, left, ty, w, h, color);
 
-        int tx = left + s(8), y = ty + s(4);
+        int tx = left + s(6), y = ty + s(4);
         String rate = counter.getRate() > 0f ? String.format("%.1f/s", counter.getRate()) : null;
         int rateW = rate != null ? tr.getWidth(rate) + s(6) : 0;
         int iy = y - 1;
@@ -161,13 +160,12 @@ public class OBFHud implements HudElement {
         int left = posX + s(PADDING), w = getWidth() - s(PADDING) * 2, right = left + w - s(6);
         int h = s(AD_CARD_H);
         boolean ok = AdTimer.isAvailable();
-        Draw.card(ctx, left, ty, w, h, Theme.SURFACE, Theme.BORDER);
-        Draw.fill(ctx, left + 1, ty + s(3), left + 3, ty + h - s(3), Theme.PURPLE);
+        Draw.accentCard(ctx, left, ty, w, h, Theme.PURPLE);
 
         int y = ty + (h - 8) / 2 + 1;
         int iy = y - 1;
-        deferred.add(() -> Draw.item(ctx, ICON_AD, left + s(8), iy, ICON));
-        ctx.drawText(tr, "Prochaine pub", left + s(8) + ICON_W, y, Theme.PURPLE, false);
+        deferred.add(() -> Draw.item(ctx, ICON_AD, left + s(6), iy, ICON));
+        ctx.drawText(tr, "Prochaine pub", left + s(6) + ICON_W, y, Theme.PURPLE, false);
         String sv = ok ? "Disponible !" : Format.countdown(AdTimer.getRemainingMs());
         ctx.drawText(tr, sv, right - tr.getWidth(sv), y, ok ? Theme.SUCCESS : Theme.WARNING, false);
         return ty + h + s(CARD_GAP);
@@ -177,13 +175,12 @@ public class OBFHud implements HudElement {
         int left = posX + s(PADDING), w = getWidth() - s(PADDING) * 2, right = left + w - s(6);
         int h = s(AD_CARD_H);
         boolean active = AfkTimer.isActive();
-        Draw.card(ctx, left, ty, w, h, Theme.SURFACE, Theme.BORDER);
-        Draw.fill(ctx, left + 1, ty + s(3), left + 3, ty + h - s(3), Theme.WARNING);
+        Draw.accentCard(ctx, left, ty, w, h, Theme.WARNING);
 
         int y = ty + (h - 8) / 2 + 1;
         int iy = y - 1;
-        deferred.add(() -> Draw.item(ctx, ICON_AFK, left + s(8), iy, ICON));
-        ctx.drawText(tr, active ? "Temps AFK (en cours)" : "Temps AFK", left + s(8) + ICON_W, y, Theme.WARNING, false);
+        deferred.add(() -> Draw.item(ctx, ICON_AFK, left + s(6), iy, ICON));
+        ctx.drawText(tr, active ? "Temps AFK (en cours)" : "Temps AFK", left + s(6) + ICON_W, y, Theme.WARNING, false);
         String sv = Format.duration(AfkTimer.getElapsedMs());
         ctx.drawText(tr, sv, right - tr.getWidth(sv), y, active ? Theme.SUCCESS : Theme.TEXT_MUTED, false);
     }

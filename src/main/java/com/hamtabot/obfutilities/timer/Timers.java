@@ -16,7 +16,7 @@ public final class Timers {
 
     public static final int MAX = 10;
     public static final int H = 16;
-    private static final int PAD = 6, BAR_GAP = 7;
+    private static final int PAD = 6;
 
     private Timers() {}
 
@@ -52,7 +52,7 @@ public final class Timers {
     public static String label(int index, TimerEntry t) { return "#" + (index + 1) + "  " + t.name; }
 
     private static int baseWidth(TextRenderer tr, String label, String status) {
-        return BAR_GAP + tr.getWidth(label) + 8 + tr.getWidth(status) + PAD;
+        return PAD + tr.getWidth(label) + 8 + tr.getWidth(status) + PAD;
     }
 
     public static void render(DrawContext ctx, boolean editing) {
@@ -70,9 +70,9 @@ public final class Timers {
             ctx.getMatrices().push();
             ctx.getMatrices().translate(b[0], b[1], 0);
             ctx.getMatrices().scale(t.scale, t.scale, 1f);
-            Draw.overlayCard(ctx, 0, 0, w, H, color(t), editing);
+            Draw.overlayCard(ctx, 0, 0, w, H, editing);
             int ty = (H - 8) / 2 + 1;
-            ctx.drawText(tr, label, BAR_GAP, ty, Theme.TEXT, false);
+            ctx.drawText(tr, label, PAD, ty, Theme.TEXT, false);
             ctx.drawText(tr, status, w - PAD - tr.getWidth(status), ty, statusColor(t), false);
             ctx.getMatrices().pop();
 

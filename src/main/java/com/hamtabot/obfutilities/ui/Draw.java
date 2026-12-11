@@ -358,10 +358,37 @@ public final class Draw {
         client.inGameHud.setTitleTicks(10, 70, 20);
     }
 
-    public static void overlayCard(DrawContext ctx, int x, int y, int w, int h, int accent, boolean editing) {
-        panel(ctx, x, y, w, h, 1f, editing ? Theme.ACCENT : 0);
-        if (glass()) round(ctx, x + 2, y + 4, 2, h - 8, accent);
-        else ctx.fill(x + 1, y + 3, x + 3, y + h - 3, accent);
+    /** The background of a small HUD card, with anti-aliased corners whenever the shader is loaded. */
+    public static void overlayCard(DrawContext ctx, int x, int y, int w, int h, boolean editing) {
+        if (glass() || !Glass.ready()) { panel(ctx, x, y, w, h, 1f, editing ? Theme.ACCENT : 0); return; }
+        smoothCard(ctx, x, y, w, h, panelRadius(w, h), Theme.WINDOW, editing ? Theme.ACCENT : Theme.WINDOW_BORDER);
+    }
+
+    /**
+     * A card washed with {@code color}: a faint tint of it over the surface and a border leaning towards it,
+     * with anti-aliased corners whenever the shader is loaded.
+     */
+    public static void accentCard(DrawContext ctx, int x, int y, int w, int h, int color) {
+        int fill, border;
+        if (Theme.GLASS) {
+            fill = withOpacity(color | 0xFF000000, 0.10f);
+            border = withOpacity(color | 0xFF000000, 0.30f);
+        } else {
+            fill = tint(Theme.SURFACE, color, 0.07f);
+            border = tint(Theme.BORDER, color, 0.30f);
+        }
+        if (Glass.ready()) smoothCard(ctx, x, y, w, h, radius(w, h), fill, border);
+        else card(ctx, x, y, w, h, fill, border);
+    }
+
+    private static void smoothCard(DrawContext ctx, int x, int y, int w, int h, float r, int fill, int border) {
+        Glass.shape(ctx, x, y, w, h, r, 0f, fill, fill);
+        Glass.shape(ctx, x, y, w, h, r, hairline(), border, border);
+    }
+
+    /** {@code base} with its colour moved towards {@code color} by {@code t}, keeping the alpha of {@code base}. */
+    private static int tint(int base, int color, float t) {
+        return (base & 0xFF000000) | (lerpColor(base | 0xFF000000, color | 0xFF000000, t) & 0x00FFFFFF);
     }
 
     public static void headerTitle(DrawContext ctx, TextRenderer tr, int x, int y, int headerH, String text, int barColor) {

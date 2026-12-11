@@ -16,7 +16,7 @@ public class DebugOverlay {
 
     public enum Element { FPS, COORDS, RAM }
 
-    private static final int PAD = 6, BAR_GAP = 7, H = 16, GAUGE_W = 32;
+    private static final int PAD = 6, H = 16, GAUGE_W = 32;
 
     private record Seg(String text, int color) {}
 
@@ -27,7 +27,7 @@ public class DebugOverlay {
             return w;
         }
 
-        int width(TextRenderer tr) { return BAR_GAP + textWidth(tr) + (gaugePct >= 0 ? 5 + GAUGE_W : 0) + PAD; }
+        int width(TextRenderer tr) { return PAD + textWidth(tr) + (gaugePct >= 0 ? 5 + GAUGE_W : 0) + PAD; }
     }
 
     public static void render(DrawContext ctx, boolean editing) {
@@ -44,9 +44,9 @@ public class DebugOverlay {
         int[] b = bounds(e, pill.width(tr));
         int x = b[0], y = b[1], w = b[2];
 
-        Draw.overlayCard(ctx, x, y, w, H, pill.accent(), editing);
+        Draw.overlayCard(ctx, x, y, w, H, editing);
 
-        int tx = x + BAR_GAP, ty = y + (H - 8) / 2 + 1;
+        int tx = x + PAD, ty = y + (H - 8) / 2 + 1;
         for (Seg s : pill.segs()) {
             ctx.drawText(tr, s.text(), tx, ty, s.color(), false);
             tx += tr.getWidth(s.text());
