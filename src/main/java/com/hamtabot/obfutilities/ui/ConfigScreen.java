@@ -444,6 +444,8 @@ public class ConfigScreen extends Screen {
                 () -> cfg.debugShowCoords, v -> cfg.debugShowCoords = v));
         c.add(new ToggleRow("Mémoire", "RAM utilisée par le jeu, avec une jauge.",
                 () -> cfg.debugShowRam, v -> cfg.debugShowRam = v));
+        c.add(new ToggleRow("Heure", "L'heure de ton PC avec les secondes, pratique en plein écran.",
+                () -> cfg.debugShowClock, v -> cfg.debugShowClock = v));
         c.add(new ButtonRow("Placer les overlays", "Glisse chaque overlay où tu veux sur l'écran.",
                 "Modifier", Draw.ButtonStyle.PRIMARY, this::openHudEditor));
     }

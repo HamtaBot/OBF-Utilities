@@ -110,6 +110,7 @@ public class ModConfig {
     public boolean debugShowFps    = false;
     public boolean debugShowCoords = false;
     public boolean debugShowRam    = false;
+    public boolean debugShowClock  = false;
     public int debugFpsX           = 10;
     public int debugFpsY           = 100;
     public int debugCoordsX        = 10;
@@ -119,6 +120,7 @@ public class ModConfig {
     public HudPos debugFpsPos      = new HudPos();
     public HudPos debugCoordsPos   = new HudPos();
     public HudPos debugRamPos      = new HudPos();
+    public HudPos debugClockPos    = new HudPos();
 
     public long adCooldownMs = 15 * 60 * 1000L;
     public List<String> adMessages = new ArrayList<>();
@@ -232,6 +234,7 @@ public class ModConfig {
         if (debugFpsPos == null) debugFpsPos = new HudPos();
         if (debugCoordsPos == null) debugCoordsPos = new HudPos();
         if (debugRamPos == null) debugRamPos = new HudPos();
+        if (debugClockPos == null) debugClockPos = new HudPos();
         if (kitHudPos == null) kitHudPos = new HudPos();
         if (kitHudHidden == null) kitHudHidden = new ArrayList<>();
         kitHudHidden.removeIf(Objects::isNull);

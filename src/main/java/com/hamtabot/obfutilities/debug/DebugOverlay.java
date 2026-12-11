@@ -10,13 +10,16 @@ import net.minecraft.client.font.TextRenderer;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.entity.player.PlayerEntity;
 
+import java.time.LocalTime;
+import java.time.format.DateTimeFormatter;
 import java.util.List;
 
 public class DebugOverlay {
 
-    public enum Element { FPS, COORDS, RAM }
+    public enum Element { FPS, COORDS, RAM, CLOCK }
 
     private static final int PAD = 6, H = 16, GAUGE_W = 32;
+    private static final DateTimeFormatter CLOCK_FORMAT = DateTimeFormatter.ofPattern("HH:mm:ss");
 
     private record Seg(String text, int color) {}
 
@@ -60,7 +63,7 @@ public class DebugOverlay {
     }
 
     private static Pill pill(MinecraftClient client, Element e) {
-        return switch (e) { case FPS -> fpsPill(client); case COORDS -> coordsPill(client.player); case RAM -> ramPill(); };
+        return switch (e) { case FPS -> fpsPill(client); case COORDS -> coordsPill(client.player); case RAM -> ramPill(); case CLOCK -> clockPill(); };
     }
 
     private static int status(boolean good, boolean ok) { return good ? Theme.SUCCESS : ok ? Theme.WARNING : Theme.DANGER; }
@@ -90,6 +93,11 @@ public class DebugOverlay {
                 Theme.PURPLE, pct, status(pct < 60, pct < 80));
     }
 
+    /** The computer's time, handy in fullscreen where the taskbar clock is hidden. */
+    private static Pill clockPill() {
+        return new Pill(List.of(new Seg(LocalTime.now().format(CLOCK_FORMAT), Theme.TEXT)), Theme.ACCENT, -1, 0);
+    }
+
     public static int[] bounds(Element e, TextRenderer tr) {
         MinecraftClient client = MinecraftClient.getInstance();
         if (client.player == null) return new int[]{0, 0, 0, 0};
@@ -103,22 +111,22 @@ public class DebugOverlay {
 
     public static boolean isEnabled(Element e) {
         ModConfig c = OBFUtilities.config;
-        return switch (e) { case FPS -> c.debugShowFps; case COORDS -> c.debugShowCoords; case RAM -> c.debugShowRam; };
+        return switch (e) { case FPS -> c.debugShowFps; case COORDS -> c.debugShowCoords; case RAM -> c.debugShowRam; case CLOCK -> c.debugShowClock; };
     }
 
     private static HudPos pos(Element e) {
         ModConfig c = OBFUtilities.config;
-        return switch (e) { case FPS -> c.debugFpsPos; case COORDS -> c.debugCoordsPos; case RAM -> c.debugRamPos; };
+        return switch (e) { case FPS -> c.debugFpsPos; case COORDS -> c.debugCoordsPos; case RAM -> c.debugRamPos; case CLOCK -> c.debugClockPos; };
     }
 
     private static int legacyX(Element e) {
         ModConfig c = OBFUtilities.config;
-        return switch (e) { case FPS -> c.debugFpsX; case COORDS -> c.debugCoordsX; case RAM -> c.debugRamX; };
+        return switch (e) { case FPS -> c.debugFpsX; case COORDS -> c.debugCoordsX; case RAM -> c.debugRamX; case CLOCK -> 10; };
     }
 
     private static int legacyY(Element e) {
         ModConfig c = OBFUtilities.config;
-        return switch (e) { case FPS -> c.debugFpsY; case COORDS -> c.debugCoordsY; case RAM -> c.debugRamY; };
+        return switch (e) { case FPS -> c.debugFpsY; case COORDS -> c.debugCoordsY; case RAM -> c.debugRamY; case CLOCK -> 160; };
     }
 
     public static void setPos(Element e, int x, int y) {

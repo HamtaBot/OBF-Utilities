@@ -102,6 +102,7 @@ public class HudEditScreen extends Screen {
         DebugOverlay.setPos(DebugOverlay.Element.FPS,    10, height - 80);
         DebugOverlay.setPos(DebugOverlay.Element.COORDS, 10, height - 62);
         DebugOverlay.setPos(DebugOverlay.Element.RAM,    10, height - 44);
+        DebugOverlay.setPos(DebugOverlay.Element.CLOCK,  10, height - 98);
         for (int i = 0; i < Timers.all().size(); i++) {
             TimerEntry t = Timers.all().get(i);
             t.scale = 1f;
