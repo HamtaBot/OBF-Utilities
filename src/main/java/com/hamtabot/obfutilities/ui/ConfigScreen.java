@@ -54,7 +54,7 @@ public class ConfigScreen extends Screen {
     public enum Page {
         GENERAL  (Items.BOOK,            "HUD",           "Affichage et statistiques du HUD de session"),
         APPEARANCE(Items.GLASS,          "Apparence",     "Style Liquid Glass, opacité et couleurs de l'interface et des HUD"),
-        ADS      (Items.PAPER,           "Publicité",     "Enregistre ta pub et envoie-la en un clic"),
+        ADS      (Items.PAPER,           "Publicité",     "Enregistre tes pubs et envoie-les en un clic"),
         AFK      (Items.RED_BED,         "AFK Timer",     "Temps passé dans ta zone AFK"),
         TIMERS   (Items.CLOCK,           "Timers",        "Chronos et comptes à rebours, affichables à l'écran"),
         OBJECTIVES(Items.TARGET,         "Objectifs",     "Fixe-toi des objectifs de blocs et de mobs, avec leur barre à l'écran"),
@@ -247,13 +247,31 @@ public class ConfigScreen extends Screen {
     }
 
     private void buildAds(List<Component> c) {
-        c.add(new SectionTitle("Ma publicité"));
-        c.add(new TextAreaRow("Écris ta pub ici...", 256, cfg.adMessage, v -> cfg.adMessage = v));
-        c.add(new ButtonRow("Envoyer la pub", "Envoie le message ci-dessus dans le chat.",
+        List<String> ads = cfg.adMessages;
+        int sel = cfg.adSelected;
+        c.add(new SectionTitle("Mes publicités (" + ads.size() + ")"));
+        if (ads.size() > 1) {
+            ChipsRow chips = new ChipsRow("Pub à envoyer");
+            for (int i = 0; i < ads.size(); i++) {
+                int idx = i;
+                chips.add("Pub " + (i + 1), () -> cfg.adSelected == idx, v -> { cfg.adSelected = idx; cfg.save(); refresh(); });
+            }
+            c.add(chips);
+        }
+        c.add(new TextAreaRow("Écris ta pub ici...", 256, ads.get(sel), v -> ads.set(sel, v)));
+        c.add(new ButtonRow("Envoyer la pub", "Envoie la pub sélectionnée dans le chat.",
                 () -> System.currentTimeMillis() - adSentAt < 1500 ? "Envoyée !"
                         : AdTimer.isAvailable() ? "Envoyer" : Format.countdown(AdTimer.getRemainingMs()),
                 Draw.ButtonStyle.PRIMARY, AdTimer::canSendSaved,
                 () -> { AdTimer.sendSaved(); adSentAt = System.currentTimeMillis(); }));
+        c.add(new ButtonRow("Nouvelle pub", "Garde plusieurs pubs et choisis laquelle envoyer. " + ModConfig.MAX_ADS + " pubs au maximum.",
+                () -> "+ Ajouter", Draw.ButtonStyle.PRIMARY, () -> ads.size() < ModConfig.MAX_ADS,
+                () -> { ads.add(""); cfg.adSelected = ads.size() - 1; cfg.save(); refresh(); }));
+        if (ads.size() > 1) {
+            c.add(new ButtonRow("Supprimer cette pub", "Supprime la Pub " + (sel + 1) + ".",
+                    "Supprimer", Draw.ButtonStyle.DANGER,
+                    () -> { ads.remove(sel); cfg.adSelected = Math.min(sel, ads.size() - 1); cfg.save(); refresh(); }));
+        }
         c.add(new InfoBox("Le minuteur démarre quand le message contient [i] ou [item].", Theme.ACCENT));
 
         c.add(new SectionTitle("Notifications"));

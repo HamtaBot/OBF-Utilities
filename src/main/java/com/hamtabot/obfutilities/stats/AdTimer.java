@@ -30,12 +30,17 @@ public class AdTimer {
 
     public static boolean isAvailable() { return available; }
 
+    public static String selectedRaw() {
+        var cfg = OBFUtilities.config;
+        return cfg.adMessages.isEmpty() ? "" : cfg.adMessages.get(Math.max(0, Math.min(cfg.adMessages.size() - 1, cfg.adSelected)));
+    }
+
     public static String savedMessage() {
-        return SharedConstants.stripInvalidChars(WHITESPACE.matcher(OBFUtilities.config.adMessage).replaceAll(" ")).trim();
+        return SharedConstants.stripInvalidChars(WHITESPACE.matcher(selectedRaw()).replaceAll(" ")).trim();
     }
 
     public static boolean canSendSaved() {
-        return available && MinecraftClient.getInstance().player != null && !OBFUtilities.config.adMessage.isBlank();
+        return available && MinecraftClient.getInstance().player != null && !selectedRaw().isBlank();
     }
 
     public static void sendSaved() {

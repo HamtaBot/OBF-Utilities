@@ -31,7 +31,7 @@ Ton inventaire affiché à l'écran en temps réel, sans avoir à l'ouvrir :
 - Déplaçable à la souris comme le reste du HUD
 
 ## ⏰ Publicité
-- Enregistre ta pub dans le mod et envoie-la en un clic
+- Enregistre jusqu'à 10 pubs dans le mod, choisis celle à envoyer et envoie-la en un clic
 - Détecte `[i]` ou `[item]` dans tes messages et lance un compte à rebours de 15 min
 - Message à l'écran quand tu peux renvoyer ta pub
 

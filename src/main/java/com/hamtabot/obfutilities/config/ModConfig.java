@@ -18,6 +18,7 @@ import java.util.Objects;
 public class ModConfig {
 
     private static final Path CONFIG_FILE = Paths.get("config/obfutilities.json");
+    public static final int MAX_ADS = 10;
     private static final Gson GSON = new GsonBuilder().setPrettyPrinting().create();
 
     public boolean showBlocksPlaced = true;
@@ -117,7 +118,9 @@ public class ModConfig {
     public HudPos debugRamPos      = new HudPos();
 
     public long adCooldownMs = 15 * 60 * 1000L;
-    public String  adMessage      = "";
+    public List<String> adMessages = new ArrayList<>();
+    public int     adSelected     = 0;
+    public String  adMessage      = null;
     public boolean adTitleEnabled = true;
 
     public List<TimerEntry> timers = new ArrayList<>();
@@ -234,7 +237,13 @@ public class ModConfig {
         if (infoBarsHidden == null) infoBarsHidden = new ArrayList<>();
         infoBarsHidden.removeIf(Objects::isNull);
         warps.removeIf(w -> w == null || w.name == null || w.name.isBlank());
-        if (adMessage == null) adMessage = "";
+        if (adMessages == null) adMessages = new ArrayList<>();
+        adMessages.replaceAll(m -> m == null ? "" : m);
+        if (adMessage != null && !adMessage.isBlank() && adMessages.isEmpty()) adMessages.add(adMessage);
+        adMessage = null;
+        while (adMessages.size() > MAX_ADS) adMessages.remove(adMessages.size() - 1);
+        if (adMessages.isEmpty()) adMessages.add("");
+        adSelected = Math.max(0, Math.min(adMessages.size() - 1, adSelected));
         if (afkDimension == null) afkDimension = "minecraft:overworld";
         scaleHud = clampScale(scaleHud);
         heldItemScale = clamp01(heldItemScale);
