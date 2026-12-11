@@ -12,7 +12,9 @@ import com.hamtabot.obfutilities.util.JsonFiles;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Objects;
 
 public class ModConfig {
@@ -58,6 +60,7 @@ public class ModConfig {
     public float   heldItemScale         = 1.0f;
 
     public List<WarpBind> warps = new ArrayList<>();
+    public Map<String, Integer> warpKeys = new HashMap<>();
 
     public List<String> pageOrder = new ArrayList<>();
 
@@ -237,6 +240,9 @@ public class ModConfig {
         if (infoBarsHidden == null) infoBarsHidden = new ArrayList<>();
         infoBarsHidden.removeIf(Objects::isNull);
         warps.removeIf(w -> w == null || w.name == null || w.name.isBlank());
+        if (warpKeys == null) warpKeys = new HashMap<>();
+        warpKeys.entrySet().removeIf(e -> e.getKey() == null || e.getValue() == null || e.getValue() < 0);
+        for (WarpBind w : warps) if (w.key >= 0) warpKeys.putIfAbsent(w.name.toLowerCase(), w.key);
         if (adMessages == null) adMessages = new ArrayList<>();
         adMessages.replaceAll(m -> m == null ? "" : m);
         if (adMessage != null && !adMessage.isBlank() && adMessages.isEmpty()) adMessages.add(adMessage);

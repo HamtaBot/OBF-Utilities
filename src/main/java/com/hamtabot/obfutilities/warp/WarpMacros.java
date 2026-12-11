@@ -13,9 +13,8 @@ import net.minecraft.network.packet.c2s.play.RequestCommandCompletionsC2SPacket;
 import net.minecraft.network.packet.s2c.play.CommandSuggestionsS2CPacket;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 import java.util.regex.Pattern;
@@ -86,13 +85,12 @@ public final class WarpMacros {
         ModConfig cfg = OBFUtilities.config;
         if (cfg.warps.stream().map(w -> w.name).toList().equals(new ArrayList<>(found))) return;
 
-        Map<String, Integer> oldKeys = new HashMap<>();
-        for (ModConfig.WarpBind w : cfg.warps) oldKeys.put(w.name.toLowerCase(), w.key);
-
+        Set<Integer> used = new HashSet<>();
         List<ModConfig.WarpBind> updated = new ArrayList<>();
         for (String name : found) {
             ModConfig.WarpBind w = new ModConfig.WarpBind(name);
-            w.key = oldKeys.getOrDefault(name.toLowerCase(), -1);
+            int key = cfg.warpKeys.getOrDefault(name.toLowerCase(), -1);
+            if (key >= 0 && used.add(key)) w.key = key;
             updated.add(w);
         }
         cfg.warps = updated;
@@ -101,13 +99,19 @@ public final class WarpMacros {
     }
 
     public static void setKey(ModConfig.WarpBind warp, int key) {
+        ModConfig cfg = OBFUtilities.config;
         if (key >= 0) {
-            for (ModConfig.WarpBind w : OBFUtilities.config.warps) {
-                if (w != warp && w.key == key) w.key = -1;
+            for (ModConfig.WarpBind w : cfg.warps) {
+                if (w != warp && w.key == key) {
+                    w.key = -1;
+                    cfg.warpKeys.remove(w.name.toLowerCase());
+                }
             }
         }
         warp.key = key;
-        OBFUtilities.config.save();
+        if (key >= 0) cfg.warpKeys.put(warp.name.toLowerCase(), key);
+        else cfg.warpKeys.remove(warp.name.toLowerCase());
+        cfg.save();
     }
 
     public static void onKeyPressed(MinecraftClient client, int key) {
