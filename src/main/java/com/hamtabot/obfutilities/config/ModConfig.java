@@ -133,6 +133,7 @@ public class ModConfig {
     public HudPos  objectiveBarsPos     = new HudPos();
     public float   objectiveBarsScale   = 1.0f;
     public float   objectiveBarsOpacity = 1.0f;
+    public boolean objectiveBarsStacked = true;
 
     public boolean kitsEnabled     = false;
     public boolean kitTitleEnabled = true;
@@ -152,14 +153,17 @@ public class ModConfig {
     public HudPos  jobBarsPos      = new HudPos();
     public float   jobBarsScale    = 1.0f;
     public float   jobBarsOpacity  = 1.0f;
+    public boolean jobBarsStacked  = false;
     public boolean skillBarsEnabled = false;
     public HudPos  skillBarsPos     = new HudPos();
     public float   skillBarsScale   = 1.0f;
     public float   skillBarsOpacity = 1.0f;
+    public boolean skillBarsStacked = false;
     public boolean questBarsEnabled = false;
     public HudPos  questBarsPos     = new HudPos();
     public float   questBarsScale   = 1.0f;
     public float   questBarsOpacity = 1.0f;
+    public boolean questBarsStacked = false;
     public boolean infoBarsEnabled = false;
     public HudPos  infoBarsPos     = new HudPos();
     public float   infoBarsScale   = 1.0f;

@@ -21,9 +21,10 @@ import java.util.Map;
 
 /**
  * Job, skill and quest boss bars redrawn as progress cards. Each type is its own movable block holding one
- * card per bar the server shows, since several jobs, skills or quests can progress at once: the cards
- * sit side by side and wrap when the screen is full. The player's objectives use the same cards, stacked
- * one above the other, with a new column only once the screen is too short to hold them.
+ * card per bar the server shows, since several jobs, skills or quests can progress at once. Each block
+ * lays its cards out side by side, wrapping when the screen is full, or stacked one above the other, with a
+ * new column only once the screen is too short to hold them. Side by side is the default, except for the
+ * player's objectives, which use the same cards stacked.
  */
 public enum ProgressHud implements BarLayout.Block {
 
@@ -94,6 +95,18 @@ public enum ProgressHud implements BarLayout.Block {
     public void setOpacity(float o) {
         ModConfig cfg = OBFUtilities.config;
         switch (this) { case JOBS -> cfg.jobBarsOpacity = o; case SKILLS -> cfg.skillBarsOpacity = o; case QUESTS -> cfg.questBarsOpacity = o; case OBJECTIVES -> cfg.objectiveBarsOpacity = o; }
+    }
+
+    /** Cards one above the other instead of side by side. */
+    public boolean stacked() {
+        ModConfig cfg = OBFUtilities.config;
+        return switch (this) { case JOBS -> cfg.jobBarsStacked; case SKILLS -> cfg.skillBarsStacked; case QUESTS -> cfg.questBarsStacked; case OBJECTIVES -> cfg.objectiveBarsStacked; };
+    }
+
+    public void setStacked(boolean v) {
+        ModConfig cfg = OBFUtilities.config;
+        switch (this) { case JOBS -> cfg.jobBarsStacked = v; case SKILLS -> cfg.skillBarsStacked = v; case QUESTS -> cfg.questBarsStacked = v; case OBJECTIVES -> cfg.objectiveBarsStacked = v; }
+        BarLayout.invalidate();
     }
 
     private HudPos pos() {
@@ -180,7 +193,7 @@ public enum ProgressHud implements BarLayout.Block {
             var window = MinecraftClient.getInstance().getWindow();
             int room = Math.round(window.getScaledWidth() / scale());
             int wanted = n;
-            if (this == OBJECTIVES) {
+            if (stacked()) {
                 int rows = Math.max(1, (Math.round(window.getScaledHeight() / scale()) + GAP) / (H + GAP));
                 wanted = (n + rows - 1) / rows;
             }

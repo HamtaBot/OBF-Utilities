@@ -491,6 +491,8 @@ public class ConfigScreen extends Screen {
         c.add(new SliderRow("Taille", "Taille de ces barres à l'écran.",
                 Math.round(ProgressHud.MIN_SCALE * 100), Math.round(ProgressHud.MAX_SCALE * 100),
                 () -> Math.round(hud.scale() * 100), v -> hud.setScale(v / 100f), v -> v + " %"));
+        c.add(new ToggleRow("Cartes empilées", "Quand plusieurs barres s'affichent : activé, les cartes sont l'une au-dessus de l'autre ; désactivé, elles sont côte à côte.",
+                hud::stacked, hud::setStacked));
         c.add(opacitySlider(BAR_OPACITY_HINT, hud::opacity, hud::setOpacity));
     }
 
