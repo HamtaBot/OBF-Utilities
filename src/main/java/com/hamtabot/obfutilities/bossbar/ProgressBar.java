@@ -166,7 +166,7 @@ public final class ProgressBar {
         float t = target();
         if (t != percentFor || percentText == null) {
             percentFor = t;
-            percentText = String.format(Locale.ROOT, "%.1f %%", t * 100f).replace('.', ',');
+            percentText = String.format(Locale.ROOT, "%.2f %%", t * 100f).replace('.', ',');
         }
         return percentText;
     }
