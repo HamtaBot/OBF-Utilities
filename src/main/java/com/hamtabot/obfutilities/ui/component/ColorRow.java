@@ -80,7 +80,9 @@ public class ColorRow extends Component {
     private int lineY(int i) { return y + HEAD_H + i * LINE; }
     private int presetY() { return y + HEAD_H + LINE * 3 + 3; }
     private int toolsY() { return presetY() + PRESET + 4; }
-    private int toolX(int i) { return x + PAD + i * (BTN_W + BTN_GAP); }
+    /** Narrower when the menu is too small for the three buttons. */
+    private int toolW() { return Math.min(BTN_W, (width - PAD * 2 - BTN_GAP * 2) / 3); }
+    private int toolX(int i) { return x + PAD + i * (toolW() + BTN_GAP); }
     private int presetCount() { return Math.min(PRESETS.length, (width - PAD * 2 + PRESET_GAP) / (PRESET + PRESET_GAP)); }
     private int swatchX() { return x + width - PAD - SWATCH_W; }
     private int resetX() { return swatchX() - 6 - RESET; }
@@ -130,10 +132,11 @@ public class ColorRow extends Component {
         String paste = System.currentTimeMillis() - badPasteAt < COPIED_MS ? "Code invalide" : "Coller";
         String[] tools = { "Pipette", copy, paste };
         for (int i = 0; i < tools.length; i++) {
-            int bx = toolX(i), by = toolsY();
-            boolean hov = Draw.inside(mouseX, mouseY, bx, by, BTN_W, BTN_H);
-            Draw.card(ctx, bx, by, BTN_W, BTN_H, hov ? Theme.SURFACE_HOVER : Theme.INPUT, hov ? Theme.ACCENT : Theme.BORDER);
-            ctx.drawText(tr(), tools[i], bx + (BTN_W - tr().getWidth(tools[i])) / 2, by + 3, Theme.TEXT, false);
+            int bx = toolX(i), by = toolsY(), bw = toolW();
+            String label = Draw.ellipsize(tr(), tools[i], bw - 6);
+            boolean hov = Draw.inside(mouseX, mouseY, bx, by, bw, BTN_H);
+            Draw.card(ctx, bx, by, bw, BTN_H, hov ? Theme.SURFACE_HOVER : Theme.INPUT, hov ? Theme.ACCENT : Theme.BORDER);
+            ctx.drawText(tr(), label, bx + (bw - tr().getWidth(label)) / 2, by + 3, Theme.TEXT, false);
         }
     }
 
@@ -159,20 +162,20 @@ public class ColorRow extends Component {
             Draw.playClick();
             return true;
         }
-        if (Draw.inside(mouseX, mouseY, toolX(0), toolsY(), BTN_W, BTN_H)) {
+        if (Draw.inside(mouseX, mouseY, toolX(0), toolsY(), toolW(), BTN_H)) {
             MinecraftClient client = MinecraftClient.getInstance();
             reopen = title;
             Draw.playClick();
             client.setScreen(new PipetteScreen(client.currentScreen, setter::accept));
             return true;
         }
-        if (Draw.inside(mouseX, mouseY, toolX(1), toolsY(), BTN_W, BTN_H)) {
+        if (Draw.inside(mouseX, mouseY, toolX(1), toolsY(), toolW(), BTN_H)) {
             MinecraftClient.getInstance().keyboard.setClipboard(String.format("#%06X", value()));
             copiedAt = System.currentTimeMillis();
             Draw.playClick();
             return true;
         }
-        if (Draw.inside(mouseX, mouseY, toolX(2), toolsY(), BTN_W, BTN_H)) {
+        if (Draw.inside(mouseX, mouseY, toolX(2), toolsY(), toolW(), BTN_H)) {
             paste();
             Draw.playClick();
             return true;

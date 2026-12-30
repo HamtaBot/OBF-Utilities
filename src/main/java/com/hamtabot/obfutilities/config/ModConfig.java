@@ -137,8 +137,8 @@ public class ModConfig {
     public float   objectiveBarsOpacity = 1.0f;
     public boolean objectiveBarsStacked = true;
 
-    /** Estimated time left on the objective cards. */
-    public boolean etaEnabled = true;
+    /** Estimated time left on the objective cards; off by default, as it widens them. */
+    public boolean etaEnabled = false;
 
     public boolean kitsEnabled     = false;
     public boolean kitTitleEnabled = true;

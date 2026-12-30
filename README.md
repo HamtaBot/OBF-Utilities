@@ -52,6 +52,7 @@ Ton inventaire affiché à l'écran en temps réel, sans avoir à l'ouvrir :
 - Comptés comme les stats du HUD (stacks de mobs compris) et **sauvegardés** d'une session à l'autre
 - Mêmes cartes que les quêtes : barre, chiffres et pourcentage, déplaçables et redimensionnables
 - Chaque barre au choix en **compteur** (x % atteints) ou en **décompte** (il reste x %)
+- **Temps restant estimé** selon ton rythme récent, affiché sur les cartes (désactivé par défaut)
 - Title et son quand un objectif est atteint : sa carte disparaît de l'écran et il reste dans la liste, prêt à être relancé
 
 ## 🎁 Kits
@@ -113,6 +114,7 @@ Prend automatiquement le meilleur outil de ta hotbar selon le bloc visé, et ton
 
 ## ☀️ Visuel
 - **FullBright** : vision nocturne côté client
+- **Couleurs du mod** réglables, avec une **pipette** pour prendre une couleur à l'écran et des boutons pour copier ou coller son code
 - **Overlays**, déplaçables chacun à la souris :
   - FPS en couleur (vert ≥ 60, jaune ≥ 30, rouge < 30)
   - Coordonnées X/Y/Z et direction (N/S/E/O)

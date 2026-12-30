@@ -175,12 +175,14 @@ public enum ProgressHud implements BarLayout.Block {
 
     /** Measured once per text change: the card strings only change when the server updates the bar. */
     private static int cardWidth(TextRenderer tr, ProgressBar bar) {
-        if (bar.cardWidth < 0) {
+        boolean eta = bar.hasEtaRoom();
+        if (bar.cardWidth < 0 || bar.measuredWithEta != eta) {
+            bar.measuredWithEta = eta;
             int left = TEXT_X + tr.getWidth(bar.name()) + (bar.gain.isEmpty() ? 0 : 4 + tr.getWidth(bar.gain));
             int right = bar.levelText.isEmpty() ? 0 : 10 + tr.getWidth(LEVEL_UP) + tr.getWidth(bar.levelText);
             int bottom = PAD + tr.getWidth(bar.progressText) + 10 + tr.getWidth(WIDEST_PERCENT);
             // room kept on the title line so the name isn't cut when the estimate shows up
-            if (OBFUtilities.config.etaEnabled && bar.type == ProgressBar.Type.OBJECTIVE) right += 8 + tr.getWidth(WIDEST_ETA);
+            if (eta) right += 8 + tr.getWidth(WIDEST_ETA);
             bar.cardWidth = Math.max(MIN_W, Math.max(left + right, bottom) + PAD);
         }
         return bar.cardWidth;
@@ -310,15 +312,12 @@ public enum ProgressHud implements BarLayout.Block {
         if (filled > 0) {
             int fy = TRACK_Y + 1, fh = TRACK_H - 2;
             int steps = Math.min(ProgressBar.GRADIENT_STEPS, filled);
-            int left = bar.reversed ? tx + tw - 1 - filled : tx + 1;
             for (int i = 0; i < steps; i++) {
-                int x0 = left + filled * i / steps, x1 = left + filled * (i + 1) / steps;
-                // the gradient is mirrored too, so the bright end stays on the moving edge
-                int shade = bar.reversed ? steps - 1 - i : i;
-                Draw.fill(ctx, x0, fy, x1, fy + fh, bar.gradient[shade * ProgressBar.GRADIENT_STEPS / steps]);
+                int x0 = tx + 1 + filled * i / steps, x1 = tx + 1 + filled * (i + 1) / steps;
+                Draw.fill(ctx, x0, fy, x1, fy + fh, bar.gradient[i * ProgressBar.GRADIENT_STEPS / steps]);
             }
             // light top edge so the fill reads as a bar, not a flat block
-            Draw.fill(ctx, left, fy, left + filled, fy + 1, 0x33FFFFFF);
+            Draw.fill(ctx, tx + 1, fy, tx + 1 + filled, fy + 1, 0x33FFFFFF);
         }
     }
 

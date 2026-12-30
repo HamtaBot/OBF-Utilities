@@ -60,6 +60,7 @@ public final class ProgressBar {
 
     /** Only objectives have an estimate. */
     private final EtaTracker eta = new EtaTracker();
+    private String etaText = "";
     public final Type type;
     private final String name;
     public final int color;
@@ -71,8 +72,6 @@ public final class ProgressBar {
     public boolean maxed;
     /** A goal that was reached. */
     boolean done;
-    /** A countdown goal: its bar is anchored on the right and empties the other way. */
-    boolean reversed;
     float barPercent;
     private float progress;
     private boolean percentFromBar;
@@ -80,6 +79,8 @@ public final class ProgressBar {
     public String levelText = "", progressText = "", gain = "";
     /** Width of the card these strings need, measured by the HUD; -1 once they change. */
     int cardWidth = -1;
+    /** What {@link #hasEtaRoom} was when the width was measured. */
+    boolean measuredWithEta;
     private long levelUpAt;
     private float percentFor = -1f;
     private String percentText;
@@ -148,9 +149,11 @@ public final class ProgressBar {
     public void updateObjective(long current, long target, String unit, boolean done, boolean countdown) {
         update(-1, current, target, "", unit);
         this.done = done;
-        this.reversed = countdown;
         long left = countdown ? current : target - current;
-        eta.record(0, target - left, left, System.currentTimeMillis());
+        long now = System.currentTimeMillis();
+        eta.record(0, target - left, left, now);
+        long ms = eta.etaMs(now);
+        etaText = ms < 0 ? "" : EtaTracker.format(ms);
         if (done) progressText = "Objectif atteint";
     }
 
@@ -167,11 +170,13 @@ public final class ProgressBar {
 
     public String name() { return name; }
 
+    /** Whether the card keeps room for an estimate. */
+    boolean hasEtaRoom() { return type == Type.OBJECTIVE && OBFUtilities.config.etaEnabled; }
+
     /** Estimated time left, or empty while it is unknown or not wanted. */
     String etaText() {
-        if (type != Type.OBJECTIVE || done || !OBFUtilities.config.etaEnabled) return "";
-        long ms = eta.etaMs(System.currentTimeMillis());
-        return ms < 0 ? "" : EtaTracker.format(ms);
+        if (etaText.isEmpty() || done || !hasEtaRoom() || eta.isIdle(System.currentTimeMillis())) return "";
+        return etaText;
     }
 
     public float target() { return percentFromBar ? barPercent : progress; }

@@ -7,8 +7,14 @@ import java.util.Deque;
 final class EtaTracker {
 
     private static final long WINDOW_MS = 10_000;
-    /** After this long without progress the estimate is hidden, and the pace is measured afresh. */
-    private static final long IDLE_MS = 10_000;
+    /** Kept whatever their age, so that slow goals, like strong mobs, have a pace too. */
+    private static final int MIN_GAINS = 3;
+    /**
+     * After a pause of a few times the usual gap between two gains, within these limits, the estimate is hidden and
+     * the pace is measured afresh.
+     */
+    private static final long MIN_IDLE_MS = 10_000, MAX_IDLE_MS = 60_000;
+    private static final int IDLE_GAPS = 3;
     private static final long MIN_SPAN_MS = 3_000;
 
     private record Gain(long at, double amount) {}
@@ -26,7 +32,7 @@ final class EtaTracker {
         this.remaining = remaining;
         // first value, new level or reset: nothing to measure yet (NaN is never > 0)
         if (!(gain > 0)) return;
-        if (last == 0 || now - last > IDLE_MS) {
+        if (isIdle(now)) {
             // this gain only starts the clock: the time it took is unknown
             gains.clear();
             total = 0;
@@ -36,16 +42,23 @@ final class EtaTracker {
             total += gain;
         }
         last = now;
-        while (!gains.isEmpty() && now - gains.peekFirst().at() > WINDOW_MS) {
+        while (gains.size() > MIN_GAINS && now - gains.peekFirst().at() > WINDOW_MS) {
             Gain old = gains.removeFirst();
             total -= old.amount();
             start = old.at();
         }
     }
 
+    /** True before the first gain, and once the player has stopped. */
+    boolean isIdle(long now) {
+        if (last == 0) return true;
+        long limit = gains.isEmpty() ? MAX_IDLE_MS : IDLE_GAPS * (last - start) / gains.size();
+        return now - last > Math.max(MIN_IDLE_MS, Math.min(MAX_IDLE_MS, limit));
+    }
+
     /** Milliseconds left, or -1 while there is no reliable pace. */
     long etaMs(long now) {
-        if (last == 0 || now - last > IDLE_MS || last - start < MIN_SPAN_MS || total <= 0 || remaining <= 0) return -1;
+        if (isIdle(now) || last - start < MIN_SPAN_MS || total <= 0 || remaining <= 0) return -1;
         return Math.round(remaining * (last - start) / total);
     }
 
