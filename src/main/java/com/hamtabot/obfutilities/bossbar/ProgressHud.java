@@ -312,12 +312,15 @@ public enum ProgressHud implements BarLayout.Block {
         if (filled > 0) {
             int fy = TRACK_Y + 1, fh = TRACK_H - 2;
             int steps = Math.min(ProgressBar.GRADIENT_STEPS, filled);
+            int left = bar.reversed ? tx + tw - 1 - filled : tx + 1;
             for (int i = 0; i < steps; i++) {
-                int x0 = tx + 1 + filled * i / steps, x1 = tx + 1 + filled * (i + 1) / steps;
-                Draw.fill(ctx, x0, fy, x1, fy + fh, bar.gradient[i * ProgressBar.GRADIENT_STEPS / steps]);
+                int x0 = left + filled * i / steps, x1 = left + filled * (i + 1) / steps;
+                // the gradient is mirrored too, so the bright end stays on the moving edge
+                int shade = bar.reversed ? steps - 1 - i : i;
+                Draw.fill(ctx, x0, fy, x1, fy + fh, bar.gradient[shade * ProgressBar.GRADIENT_STEPS / steps]);
             }
             // light top edge so the fill reads as a bar, not a flat block
-            Draw.fill(ctx, tx + 1, fy, tx + 1 + filled, fy + 1, 0x33FFFFFF);
+            Draw.fill(ctx, left, fy, left + filled, fy + 1, 0x33FFFFFF);
         }
     }
 

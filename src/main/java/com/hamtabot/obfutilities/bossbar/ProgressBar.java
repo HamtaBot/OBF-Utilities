@@ -72,6 +72,8 @@ public final class ProgressBar {
     public boolean maxed;
     /** A goal that was reached. */
     boolean done;
+    /** A countdown goal: its bar is anchored on the right and empties the other way. */
+    boolean reversed;
     float barPercent;
     private float progress;
     private boolean percentFromBar;
@@ -149,6 +151,7 @@ public final class ProgressBar {
     public void updateObjective(long current, long target, String unit, boolean done, boolean countdown) {
         update(-1, current, target, "", unit);
         this.done = done;
+        this.reversed = countdown;
         long left = countdown ? current : target - current;
         long now = System.currentTimeMillis();
         eta.record(0, target - left, left, now);
