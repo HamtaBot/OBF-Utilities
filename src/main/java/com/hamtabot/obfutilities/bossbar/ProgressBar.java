@@ -1,5 +1,6 @@
 package com.hamtabot.obfutilities.bossbar;
 
+import com.hamtabot.obfutilities.OBFUtilities;
 import com.hamtabot.obfutilities.ui.Anim;
 import com.hamtabot.obfutilities.ui.Draw;
 import com.hamtabot.obfutilities.ui.Theme;
@@ -57,6 +58,9 @@ public final class ProgressBar {
     static final int GRADIENT_STEPS = 16;
     private static final long LEVEL_UP_MS = 2500;
 
+    /** Only objectives have an estimate. */
+    private final EtaTracker eta = new EtaTracker();
+    private String etaText = "";
     public final Type type;
     private final String name;
     public final int color;
@@ -68,6 +72,8 @@ public final class ProgressBar {
     public boolean maxed;
     /** A goal that was reached. */
     boolean done;
+    /** A countdown goal: its bar is anchored on the right and empties the other way. */
+    boolean reversed;
     float barPercent;
     private float progress;
     private boolean percentFromBar;
@@ -75,6 +81,8 @@ public final class ProgressBar {
     public String levelText = "", progressText = "", gain = "";
     /** Width of the card these strings need, measured by the HUD; -1 once they change. */
     int cardWidth = -1;
+    /** What {@link #hasEtaRoom} was when the width was measured. */
+    boolean measuredWithEta;
     private long levelUpAt;
     private float percentFor = -1f;
     private String percentText;
@@ -140,9 +148,15 @@ public final class ProgressBar {
     }
 
     /** {@code current} is what the bar shows: what was done, or what is left when it counts down. */
-    public void updateObjective(long current, long target, String unit, boolean done) {
+    public void updateObjective(long current, long target, String unit, boolean done, boolean countdown) {
         update(-1, current, target, "", unit);
         this.done = done;
+        this.reversed = countdown;
+        long left = countdown ? current : target - current;
+        long now = System.currentTimeMillis();
+        eta.record(0, target - left, left, now);
+        long ms = eta.etaMs(now);
+        etaText = ms < 0 ? "" : EtaTracker.format(ms);
         if (done) progressText = "Objectif atteint";
     }
 
@@ -158,6 +172,15 @@ public final class ProgressBar {
     }
 
     public String name() { return name; }
+
+    /** Whether the card keeps room for an estimate. */
+    boolean hasEtaRoom() { return type == Type.OBJECTIVE && OBFUtilities.config.etaEnabled; }
+
+    /** Estimated time left, or empty while it is unknown or not wanted. */
+    String etaText() {
+        if (etaText.isEmpty() || done || !hasEtaRoom() || eta.isIdle(System.currentTimeMillis())) return "";
+        return etaText;
+    }
 
     public float target() { return percentFromBar ? barPercent : progress; }
 
@@ -184,7 +207,7 @@ public final class ProgressBar {
             case JOB -> bar.update(874, 872956.10, 3064244, "12.5", "XP");
             case SKILL -> bar.update(24, 1830, 4200, "8.4", "XP");
             case QUEST -> bar.update(-1, 1240, 2500, "", "Bûches d'acacia");
-            case OBJECTIVE -> bar.updateObjective(1240, 2500, "blocs", false);
+            case OBJECTIVE -> bar.updateObjective(1240, 2500, "blocs", false, false);
         }
         bar.fill.set(bar.target());
         return bar;

@@ -35,7 +35,7 @@ public enum ProgressHud implements BarLayout.Block {
 
     private static final int PAD = 6, ICON = 10, TEXT_X = PAD + ICON + 4;
     private static final int H = 38, GAP = 3, MIN_W = 190, TRACK_Y = 17, TRACK_H = 7, INFO_Y = 28;
-    private static final String LEVEL = "Niv. ", LEVEL_UP = "▲ Niv. ", WIDEST_PERCENT = "100,0 %";
+    private static final String LEVEL = "Niv. ", LEVEL_UP = "▲ Niv. ", WIDEST_PERCENT = "100,0 %", WIDEST_ETA = "Estimation : 59 min 59 s";
     private static final long LEAVE_MS = 320;
     private static final float LEAVE_RISE = 5f, LEAVE_SHRINK = 0.06f;
 
@@ -175,10 +175,14 @@ public enum ProgressHud implements BarLayout.Block {
 
     /** Measured once per text change: the card strings only change when the server updates the bar. */
     private static int cardWidth(TextRenderer tr, ProgressBar bar) {
-        if (bar.cardWidth < 0) {
+        boolean eta = bar.hasEtaRoom();
+        if (bar.cardWidth < 0 || bar.measuredWithEta != eta) {
+            bar.measuredWithEta = eta;
             int left = TEXT_X + tr.getWidth(bar.name()) + (bar.gain.isEmpty() ? 0 : 4 + tr.getWidth(bar.gain));
             int right = bar.levelText.isEmpty() ? 0 : 10 + tr.getWidth(LEVEL_UP) + tr.getWidth(bar.levelText);
             int bottom = PAD + tr.getWidth(bar.progressText) + 10 + tr.getWidth(WIDEST_PERCENT);
+            // room kept on the title line so the name isn't cut when the estimate shows up
+            if (eta) right += 8 + tr.getWidth(WIDEST_ETA);
             bar.cardWidth = Math.max(MIN_W, Math.max(left + right, bottom) + PAD);
         }
         return bar.cardWidth;
@@ -308,12 +312,15 @@ public enum ProgressHud implements BarLayout.Block {
         if (filled > 0) {
             int fy = TRACK_Y + 1, fh = TRACK_H - 2;
             int steps = Math.min(ProgressBar.GRADIENT_STEPS, filled);
+            int left = bar.reversed ? tx + tw - 1 - filled : tx + 1;
             for (int i = 0; i < steps; i++) {
-                int x0 = tx + 1 + filled * i / steps, x1 = tx + 1 + filled * (i + 1) / steps;
-                Draw.fill(ctx, x0, fy, x1, fy + fh, bar.gradient[i * ProgressBar.GRADIENT_STEPS / steps]);
+                int x0 = left + filled * i / steps, x1 = left + filled * (i + 1) / steps;
+                // the gradient is mirrored too, so the bright end stays on the moving edge
+                int shade = bar.reversed ? steps - 1 - i : i;
+                Draw.fill(ctx, x0, fy, x1, fy + fh, bar.gradient[shade * ProgressBar.GRADIENT_STEPS / steps]);
             }
             // light top edge so the fill reads as a bar, not a flat block
-            Draw.fill(ctx, tx + 1, fy, tx + 1 + filled, fy + 1, 0x33FFFFFF);
+            Draw.fill(ctx, left, fy, left + filled, fy + 1, 0x33FFFFFF);
         }
     }
 
@@ -328,6 +335,12 @@ public enum ProgressHud implements BarLayout.Block {
             x -= tr.getWidth(prefix);
             ctx.drawText(tr, prefix, x, ty, levelUp ? Theme.SUCCESS : Theme.TEXT_MUTED, false);
             right = x - 10;
+        }
+        String eta = bar.etaText();
+        if (!eta.isEmpty()) {
+            int x = right - tr.getWidth(eta);
+            ctx.drawText(tr, eta, x, ty, Theme.TEXT_MUTED, false);
+            right = x - 8;
         }
         String gain = bar.gain;
         int nameMax = right - TEXT_X - (gain.isEmpty() ? 0 : 4 + tr.getWidth(gain));

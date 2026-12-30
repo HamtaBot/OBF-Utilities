@@ -98,7 +98,7 @@ public final class Objectives {
 
     private static void update(ProgressBar card, ObjectiveEntry o) {
         String unit = o.action().unit;
-        if (o.countdown) card.updateObjective(o.remaining(), o.target, unit + " restants", o.isDone());
-        else card.updateObjective(o.progress, o.target, unit, o.isDone());
+        if (o.countdown) card.updateObjective(o.remaining(), o.target, unit + " restants", o.isDone(), true);
+        else card.updateObjective(o.progress, o.target, unit, o.isDone(), false);
     }
 }

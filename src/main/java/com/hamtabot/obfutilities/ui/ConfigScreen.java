@@ -350,6 +350,8 @@ public class ConfigScreen extends Screen {
 
         progressSection(c, ProgressHud.OBJECTIVES, "Barres d'objectifs",
                 "Affiche à l'écran les objectifs dont l'interrupteur est activé, sur les mêmes cartes que les quêtes.");
+        c.add(new ToggleRow("Temps restant estimé", "Selon ton rythme récent, sur les cartes d'objectifs, qui s'élargissent pour lui faire de la place.",
+                () -> cfg.etaEnabled, v -> cfg.etaEnabled = v));
         c.add(new InfoBox("Les objectifs avancent comme les stats du HUD, même quand leur barre est cachée, et restent sauvegardés d'une session à l'autre.", Theme.ACCENT));
     }
 
