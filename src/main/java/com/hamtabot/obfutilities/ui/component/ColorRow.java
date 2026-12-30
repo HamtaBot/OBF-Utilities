@@ -2,7 +2,9 @@ package com.hamtabot.obfutilities.ui.component;
 
 import com.hamtabot.obfutilities.ui.Anim;
 import com.hamtabot.obfutilities.ui.Draw;
+import com.hamtabot.obfutilities.ui.PipetteScreen;
 import com.hamtabot.obfutilities.ui.Theme;
+import net.minecraft.client.MinecraftClient;
 import net.minecraft.client.gui.DrawContext;
 import net.minecraft.util.math.MathHelper;
 
@@ -14,6 +16,10 @@ public class ColorRow extends Component {
 
     private static final int PAD = Theme.ROW_PAD, HEAD_H = 24, LINE = 14, TRACK_H = 6, KNOB = 8, LABEL_W = 62;
     private static final int SWATCH_W = 22, SWATCH_H = 12, PRESET = 12, PRESET_GAP = 3, RESET = 12;
+    private static final int BTN_W = 74, BTN_H = 14, BTN_GAP = 4, TOOLS_H = BTN_H + 4;
+    private static final long COPIED_MS = 1200;
+    /** Rows are rebuilt on the way back from the pipette: the one that was in use stays unfolded. */
+    private static String reopen = "";
     private static final String[] LABELS = { "Teinte", "Saturation", "Luminosité" };
     private static final int[] PRESETS = {
             0xFFFFFF, 0xE8EAED, 0x9AA2B0, 0x141821, 0x000000, 0xF87171, 0xFB923C, 0xFBBF24,
@@ -34,6 +40,7 @@ public class ColorRow extends Component {
     private int hsvFor = -1;
     private boolean open;
     private int dragging = -1;
+    private long copiedAt, badPasteAt;
 
     public ColorRow(String title, String description, int def, IntSupplier getter, IntConsumer setter) {
         this.title = title;
@@ -41,6 +48,8 @@ public class ColorRow extends Component {
         this.def = def & 0xFFFFFF;
         this.getter = getter;
         this.setter = setter;
+        this.open = title.equals(reopen);
+        reopen = open ? "" : reopen;
     }
 
     private int value() { return getter.getAsInt() & 0xFFFFFF; }
@@ -64,12 +73,14 @@ public class ColorRow extends Component {
         setter.accept(hsvFor);
     }
 
-    @Override public int getHeight() { return open ? HEAD_H + LINE * 3 + PRESET + PAD + 4 : HEAD_H; }
+    @Override public int getHeight() { return open ? HEAD_H + LINE * 3 + PRESET + TOOLS_H + PAD + 4 : HEAD_H; }
 
     private int trackX() { return x + PAD + LABEL_W; }
     private int trackW() { return width - PAD * 2 - LABEL_W; }
     private int lineY(int i) { return y + HEAD_H + i * LINE; }
     private int presetY() { return y + HEAD_H + LINE * 3 + 3; }
+    private int toolsY() { return presetY() + PRESET + 4; }
+    private int toolX(int i) { return x + PAD + i * (BTN_W + BTN_GAP); }
     private int presetCount() { return Math.min(PRESETS.length, (width - PAD * 2 + PRESET_GAP) / (PRESET + PRESET_GAP)); }
     private int swatchX() { return x + width - PAD - SWATCH_W; }
     private int resetX() { return swatchX() - 6 - RESET; }
@@ -115,6 +126,22 @@ public class ColorRow extends Component {
             boolean hov = Draw.inside(mouseX, mouseY, px, py, PRESET, PRESET);
             Draw.card(ctx, px, py, PRESET, PRESET, 0xFF000000 | PRESETS[i], PRESETS[i] == rgb || hov ? Theme.TEXT : Theme.BORDER);
         }
+        String copy = System.currentTimeMillis() - copiedAt < COPIED_MS ? "Copié !" : "Copier";
+        String paste = System.currentTimeMillis() - badPasteAt < COPIED_MS ? "Code invalide" : "Coller";
+        String[] tools = { "Pipette", copy, paste };
+        for (int i = 0; i < tools.length; i++) {
+            int bx = toolX(i), by = toolsY();
+            boolean hov = Draw.inside(mouseX, mouseY, bx, by, BTN_W, BTN_H);
+            Draw.card(ctx, bx, by, BTN_W, BTN_H, hov ? Theme.SURFACE_HOVER : Theme.INPUT, hov ? Theme.ACCENT : Theme.BORDER);
+            ctx.drawText(tr(), tools[i], bx + (BTN_W - tr().getWidth(tools[i])) / 2, by + 3, Theme.TEXT, false);
+        }
+    }
+
+    /** Takes "#4ADE80" or "4ADE80" from the clipboard. */
+    private void paste() {
+        String code = MinecraftClient.getInstance().keyboard.getClipboard().trim();
+        if (code.matches("#?[0-9a-fA-F]{6}")) setter.accept(Integer.parseInt(code.substring(code.length() - 6), 16));
+        else badPasteAt = System.currentTimeMillis();
     }
 
     private void drag(double mouseX) {
@@ -129,6 +156,24 @@ public class ColorRow extends Component {
         if (mouseY < y + HEAD_H) {
             if (value() != def && Draw.inside(mouseX, mouseY, resetX(), y, RESET, HEAD_H)) setter.accept(def);
             else open = !open;
+            Draw.playClick();
+            return true;
+        }
+        if (Draw.inside(mouseX, mouseY, toolX(0), toolsY(), BTN_W, BTN_H)) {
+            MinecraftClient client = MinecraftClient.getInstance();
+            reopen = title;
+            Draw.playClick();
+            client.setScreen(new PipetteScreen(client.currentScreen, setter::accept));
+            return true;
+        }
+        if (Draw.inside(mouseX, mouseY, toolX(1), toolsY(), BTN_W, BTN_H)) {
+            MinecraftClient.getInstance().keyboard.setClipboard(String.format("#%06X", value()));
+            copiedAt = System.currentTimeMillis();
+            Draw.playClick();
+            return true;
+        }
+        if (Draw.inside(mouseX, mouseY, toolX(2), toolsY(), BTN_W, BTN_H)) {
+            paste();
             Draw.playClick();
             return true;
         }
