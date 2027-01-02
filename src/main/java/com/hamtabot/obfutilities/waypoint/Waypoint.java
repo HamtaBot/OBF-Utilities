@@ -1,6 +1,12 @@
 package com.hamtabot.obfutilities.waypoint;
 
+import java.util.regex.Pattern;
+
 public class Waypoint {
+    /** A percent sign is only escaped where it would read as an escape, so "100%" is shared as is. */
+    private static final Pattern AMBIGUOUS_PERCENT = Pattern.compile("%(?=7C|3B|5D|25)");
+    private static final Pattern ESCAPE = Pattern.compile("%(7C|3B|5D|25)");
+
     public String name;
     public int x, y, z;
     public String dimension;
@@ -21,7 +27,17 @@ public class Waypoint {
 
     public String toShareString() {
         String dim = dimension.replace("minecraft:", "");
-        return name + "|" + x + "|" + y + "|" + z + "|" + dim + "|" + Integer.toHexString(color);
+        return escape(name) + "|" + x + "|" + y + "|" + z + "|" + dim + "|" + Integer.toHexString(color);
+    }
+
+    /** These characters separate the fields, the waypoints and the end of the chat link. */
+    private static String escape(String name) {
+        return AMBIGUOUS_PERCENT.matcher(name).replaceAll("%25")
+                .replace("|", "%7C").replace(";", "%3B").replace("]", "%5D");
+    }
+
+    private static String unescape(String name) {
+        return ESCAPE.matcher(name).replaceAll(m -> String.valueOf((char) Integer.parseInt(m.group(1), 16)));
     }
 
     public static Waypoint fromShareString(String s) {
@@ -36,7 +52,8 @@ public class Waypoint {
             String dim = p[4].contains(":") ? p[4] : "minecraft:" + p[4];
             if (p[5].length() > 8) return null;
             int color = (int) (Long.parseLong(p[5], 16) & 0xFFFFFFFFL);
-            String name = p[0].length() > 64 ? p[0].substring(0, 64) : p[0];
+            String name = unescape(p[0]);
+            if (name.length() > 64) name = name.substring(0, 64);
             return new Waypoint(name, x, y, z, dim, color);
         } catch (Exception e) { return null; }
     }
