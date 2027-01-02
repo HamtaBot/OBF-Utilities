@@ -1,3 +1,61 @@
+Licence OBF Utilities
+Copyright (c) 2025-2027 HamtaBot. Tous droits réservés.
+
+Le code source est public pour que chacun puisse vérifier ce que fait le mod.
+Ce n'est pas un logiciel libre : tout ce qui n'est pas autorisé ci-dessous est
+interdit sans l'accord écrit préalable de HamtaBot.
+
+« Le Mod » désigne OBF Utilities : son code source, ses fichiers .jar, ses
+textures et ses autres ressources, en tout ou en partie.
+
+1. Ce qui est autorisé, gratuitement
+   - Télécharger le Mod depuis son dépôt GitHub officiel
+     (https://github.com/HamtaBot/OBF-Utilities), l'installer et l'utiliser.
+   - Lire le code source, et le compiler sans le modifier pour son usage
+     personnel.
+   - Partager le lien du dépôt officiel.
+   - Montrer le Mod dans des vidéos, des directs ou des captures d'écran, même
+     monétisés.
+   - Créer un fork sur GitHub et y modifier le code dans le seul but de proposer
+     ces modifications au dépôt officiel (pull request). Les versions compilées
+     de ce fork ne peuvent servir qu'à tester la proposition et ne peuvent pas
+     être distribuées.
+
+2. Ce qui est interdit
+   - Vendre, louer ou échanger le Mod ou une copie du Mod, ou en réserver l'accès
+     à des personnes qui paient, y compris avec de la monnaie de jeu.
+   - Modifier le Mod ou créer une version dérivée, en dehors du cas des pull
+     requests prévu au point 1, notamment pour y ajouter des fonctions interdites
+     par le règlement du serveur.
+   - Redistribuer le Mod, modifié ou non, ou le mettre en ligne ailleurs.
+   - Réutiliser le code ou les ressources du Mod dans un autre projet.
+   - Se faire passer pour l'auteur du Mod, présenter une copie comme officielle,
+     ou retirer cette licence et les mentions de l'auteur.
+
+3. Contributions
+   En proposant une modification au dépôt officiel, son auteur garantit avoir le
+   droit de la proposer et autorise HamtaBot, gratuitement, sans limite de durée
+   et dans le monde entier, à l'utiliser, la modifier et la distribuer avec le
+   Mod, sous cette licence ou une autre. Il reste propriétaire de son travail.
+
+4. Fin de l'autorisation
+   Ne pas respecter cette licence met fin immédiatement aux autorisations du
+   point 1. Les copies concernées doivent alors être supprimées.
+
+5. Absence de garantie
+   Le Mod est fourni « tel quel », sans aucune garantie. Dans les limites
+   permises par la loi, HamtaBot n'est pas responsable des dommages liés à son
+   utilisation.
+
+6. Droits conservés
+   Cette licence ne retire aucun droit accordé par la loi ou par les conditions
+   d'utilisation de GitHub. Les versions du Mod publiées sous licence MIT, jusqu'à
+   la 4.0.13 incluse, restent disponibles sous cette licence MIT. Les parties
+   provenant de contributeurs qui les ont fournies sous licence MIT restent
+   également soumises à celle-ci, reproduite ci-dessous.
+
+--------------------------------------------------------------------------------
+
 MIT License
 
 Copyright (c) 2025 HamtaBot

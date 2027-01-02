@@ -6,7 +6,7 @@
   "description": "Session tracker, FullBright, Autotool, and more with HUD overlay for OBF.",
   "authors": ["HamtaBot"],
   "contact": {},
-  "license": "MIT",
+  "license": "All-Rights-Reserved",
   "icon": "assets/obfutilities/icon.png",
   "environment": "client",
   "entrypoints": {

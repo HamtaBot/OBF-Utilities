@@ -206,3 +206,11 @@ git push origin 4.0.8
 | `config/obfutilities_kits.json` | Cooldowns des kits (OneBlock et Survie) |
 | `config/obfutilities_grades.json` | Grades suivis et leur date d'expiration |
 | `obfutilities_hud_pos.properties` | Position du HUD |
+
+---
+
+## Licence
+
+© HamtaBot, tous droits réservés. Le code est public pour que chacun puisse vérifier ce que fait le mod, mais il est **interdit de le vendre, de le redistribuer ou d'en publier une version modifiée**. Les pull requests sont les bienvenues. Détails dans [LICENSE](LICENSE).
+
+Le seul téléchargement officiel, et gratuit, est la [page des releases](https://github.com/HamtaBot/OBF-Utilities/releases).
