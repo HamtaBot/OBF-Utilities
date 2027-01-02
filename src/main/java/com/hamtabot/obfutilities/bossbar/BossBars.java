@@ -45,13 +45,13 @@ public final class BossBars {
     // a number as the plugins print it: "872956.10", "1.234", or shortened like "12k" / "1.5M"
     private static final String NUM = "(\\d[\\d.,]*(?:[kKmM](?!\\p{L}))?)";
     // %jobfullname% [%joblevel%/9999] %jobxp%/%jobmaxxp% (%gain%)
-    private static final Pattern JOB = Pattern.compile(
+    static final Pattern JOB = Pattern.compile(
             "^\\s*(.+?)\\s*\\[(\\d+)\\s*/\\s*\\d+]\\s*" + NUM + "\\s*/\\s*" + NUM + "(?:\\s*\\(\\s*([^)]*?)\\s*\\))?");
     // Skill {skill} Niveau {level}: ({current_xp}/{level_xp}) (+{xp_gained})
-    private static final Pattern SKILL = Pattern.compile(
+    static final Pattern SKILL = Pattern.compile(
             "^\\s*Skill\\s+(.+?)\\s+Niveau\\s+([0-9IVXLCDM]+)\\s*:\\s*\\(\\s*" + NUM + "\\s*/\\s*" + NUM + "\\s*\\)(?:\\s*\\(\\s*([^)]*?)\\s*\\))?");
     // {skill} {level} (MAX)
-    private static final Pattern SKILL_MAX = Pattern.compile("^\\s*(.+?)\\s+([0-9IVXLCDM]+)\\s*\\(MAX\\)\\s*$");
+    static final Pattern SKILL_MAX = Pattern.compile("^\\s*(.+?)\\s+([0-9IVXLCDM]+)\\s*\\(MAX\\)\\s*$");
     // any other bar holding a progress "x/y" is a quest: "[name] {progress}/{amount} [what it counts]"
     private static final Pattern PROGRESS = Pattern.compile(NUM + "\\s*/\\s*" + NUM);
     private static final Pattern NAME_END = Pattern.compile("[\\s\\-–:|(\\[]+$");
@@ -341,7 +341,7 @@ public final class BossBars {
     }
 
     /** Plain or roman level ("12" or "XII"). */
-    private static int parseLevel(String s) {
+    static int parseLevel(String s) {
         try { return Integer.parseInt(s); } catch (NumberFormatException ignored) {}
         int total = 0, prev = 0;
         for (int i = s.length() - 1; i >= 0; i--) {
@@ -359,7 +359,7 @@ public final class BossBars {
      * Reads "872956.10", "1,234.5", "1.234.567", "2500" or "12k". With both separators the last one is the
      * decimal point; a lone separator followed by exactly three digits groups thousands.
      */
-    private static double parseNumber(String s) {
+    static double parseNumber(String s) {
         char suffix = s.isEmpty() ? ' ' : Character.toLowerCase(s.charAt(s.length() - 1));
         if (suffix == 'k' || suffix == 'm') {
             // the separator before a suffix is always the decimal point

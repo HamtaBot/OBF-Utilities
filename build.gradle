@@ -21,6 +21,27 @@ dependencies {
 	// Client commands API
 	modImplementation "net.fabricmc.fabric-api:fabric-command-api-v2:2.2.13+1.20.1"
 
+	testImplementation "net.fabricmc:fabric-loader-junit:${project.loader_version}"
+	testImplementation "org.junit.jupiter:junit-jupiter-params:5.10.0"
+}
+
+// "build" runs the tests too, so a release is never published when one fails
+test {
+	useJUnitPlatform()
+	// the mod reads and writes config/ in the working directory: keep the tests away from the real one
+	def testDir = layout.buildDirectory.dir("test-run").get().asFile
+	workingDir = testDir
+	doFirst {
+		delete testDir
+		testDir.mkdirs()
+	}
+	// numbers are formatted with the locale of the machine
+	systemProperty "user.language", "en"
+	systemProperty "user.country", "US"
+	testLogging {
+		events "failed"
+		exceptionFormat "full"
+	}
 }
 
 processResources {
