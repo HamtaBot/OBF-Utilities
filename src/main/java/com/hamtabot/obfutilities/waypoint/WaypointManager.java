@@ -40,6 +40,16 @@ public class WaypointManager {
         if (waypoints.remove(wp)) save();
     }
 
+    public static boolean anyEnabled() {
+        return waypoints.stream().anyMatch(w -> w.enabled);
+    }
+
+    /** Switches every waypoint at once, in all dimensions. */
+    public static void setAllEnabled(boolean enabled) {
+        for (Waypoint w : waypoints) w.enabled = enabled;
+        save();
+    }
+
     public static void importShareData(String raw) {
         String data;
         if (raw.startsWith("OBF-WP:"))       data = raw.substring(7);

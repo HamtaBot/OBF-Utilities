@@ -123,6 +123,7 @@ Prend automatiquement le meilleur outil de ta hotbar selon le bloc visé, et ton
 ## 📍 Waypoints
 - Marqueurs dans le monde avec nom et couleur, visibles à travers les blocs jusqu'à 1000 blocs
 - Un affichage par dimension (Overworld, Nether, End)
+- Activables un par un, ou tous d'un coup avec le bouton « Tout activer / Tout désactiver »
 - **Partage en un clic** : le bouton « Partager » copie le waypoint, colle-le dans le chat et les autres joueurs qui ont le mod l'importent en cliquant dessus
 
 ## 🎮 Contrôles

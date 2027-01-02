@@ -648,6 +648,10 @@ public class ConfigScreen extends Screen {
         c.add(new SectionTitle("Mes waypoints (" + all.size() + ")"));
         if (all.isEmpty()) {
             c.add(new InfoBox("Aucun waypoint. \"Partager\" copie un waypoint : colle-le dans en MP pour que les autres puissent l'importer en un clic.", Theme.TEXT_MUTED));
+        } else {
+            c.add(new ButtonRow("Tous les waypoints", "Active ou désactive tous tes waypoints d'un coup, dans toutes les dimensions.",
+                    () -> WaypointManager.anyEnabled() ? "Tout désactiver" : "Tout activer", Draw.ButtonStyle.SECONDARY, () -> true,
+                    () -> WaypointManager.setAllEnabled(!WaypointManager.anyEnabled())));
         }
         for (Waypoint wp : new ArrayList<>(all)) {
             c.add(new WaypointRow(wp, () -> { WaypointManager.remove(wp); refresh(); }));
